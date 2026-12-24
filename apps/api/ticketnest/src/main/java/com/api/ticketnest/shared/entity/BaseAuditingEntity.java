@@ -4,8 +4,10 @@ import java.time.Instant;
 
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-import jakarta.persistence.Entity;
+import jakarta.persistence.Column;
+import jakarta.persistence.EntityListeners;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -17,8 +19,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.SuperBuilder;
 
-@Entity
 @MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
 @AllArgsConstructor
@@ -28,15 +30,18 @@ public abstract class BaseAuditingEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE)
-    private String id;
+    private Long id;
 
     @CreatedDate
+    @Column(nullable = false, updatable = false)
     private Instant createdAt; 
 
     @LastModifiedDate
+    @Column(nullable = false)
     private Instant updatedAt;
 
     @Builder.Default
-    private boolean is_active = true;
+    @Column(name = "is_active", nullable = false)
+    private boolean active = true;
 
 }
